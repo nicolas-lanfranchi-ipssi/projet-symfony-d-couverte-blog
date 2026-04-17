@@ -1,0 +1,104 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+
+    {# ARTICLE #}
+    <article class="bg-white p-4 p-md-5 shadow-sm rounded">
+
+        {# IMAGE #}
+        {% if post.picture %}
+            <img src="{{ post.picture }}"
+                 class="img-fluid rounded mb-4"
+                 style="max-height: 420px; object-fit: cover; width: 100%;"
+                 alt="{{ post.title }}">
+        {% endif %}
+
+        {# TITLE #}
+        <h1 class="fw-bold mb-3">
+            {{ post.title }}
+        </h1>
+
+        {# META #}
+        <div class="text-muted mb-4">
+            📅 Publié le {{ post.publishedAt|date('d/m/Y H:i') }}
+        </div>
+
+        <hr class="mb-4">
+
+        {# CONTENT #}
+        <div class="mb-5" style="line-height: 1.8; font-size: 1.1rem;">
+            {{ post.content }}
+        </div>
+
+        {# ACTIONS (EDIT / DELETE) #}
+        {% if is_granted('ROLE_ADMIN') or post.author == app.user %}
+            <div class="d-flex gap-2 mb-5">
+                <a href="{{ path('app_post_edit', {'id': post.id}) }}"
+                   class="btn btn-outline-primary btn-sm">
+                    Edit
+                </a>
+
+                {{ include('post/_delete_form.html.twig') }}
+            </div>
+        {% endif %}
+
+        {# COMMENTS SECTION #}
+        <hr class="my-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold mb-0">💬 Commentaires</h4>
+
+            {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                <a href="{{ path('app_comment_new', {'id': post.id}) }}"
+                   class="btn btn-primary btn-sm">
+                    + Ajouter un commentaire
+                </a>
+            {% endif %}
+        </div>
+
+        {# LISTE DES COMMENTAIRES #}
+        {% for comment in comments %}
+
+            <div class="d-flex gap-3 p-3 rounded bg-light border">
+
+                <div class="flex-grow-1">
+
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+
+                        <strong class="text-dark">
+                            {{ comment.author.firstName }} {{ comment.author.lastName }}
+                        </strong>
+
+                        <small class="text-muted">
+                            {{ comment.createdAt|date('d/m/Y H:i') }}
+                        </small>
+
+                    </div>
+
+                    <p class="mb-0 text-muted" style="line-height: 1.6;">
+                        {{ comment.content }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% if not loop.last %}
+                <div class="my-3"></div>
+            {% endif %}
+
+        {% else %}
+
+            <div class="text-muted py-3">
+                Aucun commentaire pour cet article.
+            </div>
+
+        {% endfor %}
+
+    </article>
+
+</div>
+{% endblock %}

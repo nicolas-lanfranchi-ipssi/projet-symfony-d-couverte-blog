@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block body %}
+<div class="container">
+
+    <div class="row justify-content-center mt-5">
+
+        <div class="col-md-5">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-body p-4">
+
+                    <h3 class="text-center mb-4 fw-bold">
+                        🔐 Connexion
+                    </h3>
+
+                    {# ERREUR #}
+                    {% if error %}
+                        <div class="alert alert-danger">
+                            {{ error.messageKey|trans(error.messageData, 'security') }}
+                        </div>
+                    {% endif %}
+
+                    {# USER CONNECTÉ #}
+                    {% if app.user %}
+                        <div class="alert alert-info">
+                            Connecté en tant que <strong>{{ app.user.userIdentifier }}</strong>
+                            <a href="{{ logout_path() }}" class="ms-2">Déconnexion</a>
+                        </div>
+                    {% endif %}
+
+                    {# FORM #}
+                    <form method="post">
+
+                        {# EMAIL #}
+                        <div class="mb-3">
+                            <label for="inputEmail" class="form-label">
+                                Email
+                            </label>
+                            <input type="email"
+                                   value="{{ last_username }}"
+                                   name="email"
+                                   id="inputEmail"
+                                   class="form-control"
+                                   autocomplete="email"
+                                   required
+                                   autofocus>
+                        </div>
+
+                        {# PASSWORD #}
+                        <div class="mb-3">
+                            <label for="inputPassword" class="form-label">
+                                Mot de passe
+                            </label>
+                            <input type="password"
+                                   name="password"
+                                   id="inputPassword"
+                                   class="form-control"
+                                   autocomplete="current-password"
+                                   required>
+                        </div>
+
+                        {# CSRF #}
+                        <input type="hidden"
+                               name="_csrf_token"
+                               value="{{ csrf_token('authenticate') }}">
+
+                        {# BUTTON LOGIN #}
+                        <button class="btn btn-primary w-100 py-2 fw-bold" type="submit">
+                            Se connecter
+                        </button>
+
+                    </form>
+
+                    {# REGISTER LINK #}
+                    <div class="text-center mt-3">
+                        <small>
+                            Pas encore de compte ?
+                            <a href="{{ path('app_register') }}" class="text-decoration-none">
+                                Créer un compte
+                            </a>
+                        </small>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}
